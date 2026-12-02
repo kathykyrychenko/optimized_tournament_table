@@ -6,7 +6,7 @@ import os
 
 def get_args(argv=None):
     parser = argparse.ArgumentParser(description="Турнірна таблиця за модифікованим PageRank")
-    parser.add_argument("simple.csv", help="шлях до CSV-файлу з матчами")
+    parser.add_argument("file", help="шлях до CSV-файлу з матчами")
     parser.add_argument("-d", "--damping", type=float, default=0.85,
                         help="коефіцієнт згасання від 0 до 1 (за замовчуванням 0.85)")
     parser.add_argument("-m", "--max-iter", type=int, default=100,
