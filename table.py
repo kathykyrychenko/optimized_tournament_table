@@ -15,12 +15,11 @@ def compute_points(matches: list) -> dict:
             points[team2] = 0
 
         if score1 > score2:
-            points[team1] += 3
-        elif score1 < score2:
-            points[team2] += 3
-        else:
             points[team1] += 1
+            points[team2] -= 1
+        elif score1 < score2:
             points[team2] += 1
+            points[team1] -= 1
     return points
 
 
@@ -52,10 +51,12 @@ def get_places(ranking: list) -> dict:
     {'b': 1, 'a': 2}
     """
     places = {}
-    for place, (team, _) in enumerate(ranking, start=1):
-        places[team] = place
+    for i, (team, value) in enumerate(ranking):
+        if i != 0 and value == ranking[i - 1][1]:
+            places[team] = places[ranking[i - 1][0]]
+        else:
+            places[team] = i + 1
     return places
-
 
 def build_table(matches: list, pagerank: list) -> list:
     """Будує рядки таблиці: місце за PageRank, команда, рейтинг,
