@@ -1,23 +1,10 @@
-"""Перша версія алгоритму модифікованого PageRank для турнірної таблиці."""
+"""Модифікований PageRank для ранжування команд у турнірній таблиці."""
 
-
-def collect_teams(matches: list) -> list:
-    """Збирає відсортований список унікальних назв команд зі списку матчів.
-
-    >>> collect_teams([("динамо", "шахтар", 2, 0), ("шахтар", "динамо", 1, 1)])
-    ['динамо', 'шахтар']
-    """
-    teams_set = set()
-    for team1, team2, _, _ in matches:
-        teams_set.add(team1)
-        teams_set.add(team2)
-    return sorted(teams_set)
+from graph_model import build_tournament_graph
 
 
 def naive_wins(matches: list) -> dict:
     """Рахує звичайну кількість перемог кожної команди для порівняння.
-
-    Ключі у словнику йдуть у порядку першої появи команд у matches.
 
     >>> simple = [
     ...     ("динамо", "шахтар", 2, 0),
@@ -44,40 +31,14 @@ def naive_wins(matches: list) -> dict:
     return wins
 
 
-def build_outgoing_weights(matches: list, teams: list) -> dict:
-    """Будує вихідні ваги від переможеного до переможця.
-
-    Якщо команда програла, вона "віддає" вагу переможцю.
-    За нічиєї кожна команда дає трохи ваги іншим (тут спрощено: по 0.5).
-
-    >>> weights = build_outgoing_weights([("a", "b", 2, 0)], ["a", "b"])
-    >>> weights["b"]["a"]
-    1.0
-    >>> weights["a"]
-    {}
-    """
-    outgoing = {team: {} for team in teams}
-
-    for team1, team2, score1, score2 in matches:
-        if score1 > score2:
-            # Переміг team1, програв team2 -> вага йде від team2 до team1.
-            outgoing[team2][team1] = outgoing[team2].get(team1, 0.0) + 1.0
-        elif score2 > score1:
-            # Переміг team2, програв team1 -> вага йде від team1 до team2.
-            outgoing[team1][team2] = outgoing[team1].get(team2, 0.0) + 1.0
-        else:
-            # Нічия: кожен передає трохи ваги супернику.
-            outgoing[team1][team2] = outgoing[team1].get(team2, 0.0) + 0.5
-            outgoing[team2][team1] = outgoing[team2].get(team1, 0.0) + 0.5
-
-    return outgoing
-
-
 def compute_modified_pagerank(
     matches: list,
     damping: float = 0.85,
     max_iter: int = 100,
     tol: float = 1e-6,
+    win_weight: float = 1.0,
+    draw_weight: float = 0.5,
+    goal_diff_factor: float = 0.1,
 ) -> dict:
     """Обчислює модифікований PageRank для команд за списком матчів.
 
@@ -95,35 +56,40 @@ def compute_modified_pagerank(
     >>> scores["динамо"] > scores["шахтар"] > scores["зоря"] > scores["карпати"]
     True
     """
+    if not 0.0 < damping < 1.0:
+        raise ValueError("damping must be strictly between 0 and 1")
+    if max_iter <= 0:
+        raise ValueError("max_iter must be positive")
+    if tol <= 0.0:
+        raise ValueError("tol must be positive")
+
     if not matches:
         return {}
 
-    teams = collect_teams(matches)
+    graph = build_tournament_graph(
+        matches,
+        win_weight=win_weight,
+        draw_weight=draw_weight,
+        goal_diff_factor=goal_diff_factor,
+    )
+    teams = graph["teams"]
+    transitions = graph["transitions"]
+    dangling_nodes = graph["dangling_nodes"]
     n = len(teams)
-    outgoing = build_outgoing_weights(matches, teams)
 
-    # Початковий рівномірний рейтинг для кожної команди.
     ranks = {team: 1.0 / n for team in teams}
     base = (1.0 - damping) / n
 
     for _ in range(max_iter):
-        # Сума рейтингів "висячих" вершин (у яких немає вихідних зв'язків).
-        dangling_sum = sum(
-            ranks[team] for team in teams if sum(outgoing[team].values()) == 0.0
-        )
+        dangling_sum = sum(ranks[team] for team in dangling_nodes)
         dangling_share = damping * dangling_sum / n
 
         new_ranks = {team: base + dangling_share for team in teams}
 
-        for src in teams:
-            total_out = sum(outgoing[src].values())
-            if total_out == 0.0:
-                continue
-            for dst, weight in outgoing[src].items():
-                share = weight / total_out
-                new_ranks[dst] += damping * ranks[src] * share
+        for src, targets in transitions.items():
+            for dst, prob in targets.items():
+                new_ranks[dst] += damping * ranks[src] * prob
 
-        # Перевіряємо, чи рейтинги вже зійшлися.
         max_diff = max(abs(new_ranks[team] - ranks[team]) for team in teams)
         ranks = new_ranks
         if max_diff < tol:
@@ -137,6 +103,9 @@ def rank_teams(
     damping: float = 0.85,
     max_iter: int = 100,
     tol: float = 1e-6,
+    win_weight: float = 1.0,
+    draw_weight: float = 0.5,
+    goal_diff_factor: float = 0.1,
 ) -> list:
     """Повертає список (команда, рейтинг), відсортований за спаданням рейтингу.
 
@@ -145,7 +114,13 @@ def rank_teams(
     'a'
     """
     ranks = compute_modified_pagerank(
-        matches, damping=damping, max_iter=max_iter, tol=tol
+        matches,
+        damping=damping,
+        max_iter=max_iter,
+        tol=tol,
+        win_weight=win_weight,
+        draw_weight=draw_weight,
+        goal_diff_factor=goal_diff_factor,
     )
     return sorted(ranks.items(), key=lambda item: (-item[1], item[0]))
 
