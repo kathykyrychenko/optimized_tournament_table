@@ -5,7 +5,7 @@ def compute_points(matches: list) -> dict:
     """Рахує очки кожної команди: перемога 3, нічия 1, поразка 0.
 
     >>> compute_points([("a", "b", 2, 0), ("b", "c", 1, 1)])
-    {'a': 1, 'b': -1, 'c': 0}
+    {'a': 3, 'b': 1, 'c': 1}
     """
     points = {}
     for team1, team2, score1, score2 in matches:
@@ -15,11 +15,12 @@ def compute_points(matches: list) -> dict:
             points[team2] = 0
 
         if score1 > score2:
-            points[team1] += 1
-            points[team2] -= 1
+            points[team1] += 3
         elif score1 < score2:
+            points[team2] += 3
+        else:
+            points[team1] += 1
             points[team2] += 1
-            points[team1] -= 1
     return points
 
 
@@ -65,7 +66,7 @@ def build_table(matches: list, pagerank: list) -> list:
     Зміна > 0: PageRank ставить команду вище, ніж очки.
 
     >>> build_table([("a", "b", 1, 0)], [("a", 0.6), ("b", 0.4)])
-    [(1, 'a', 0.6, 1, 1, 0), (2, 'b', 0.4, -1, 2, 0)]
+    [(1, 'a', 0.6, 3, 1, 0), (2, 'b', 0.4, 0, 2, 0)]
     """
     points = compute_points(matches)
     points_places = get_places(rank_by_points(points))
@@ -79,7 +80,7 @@ def build_table(matches: list, pagerank: list) -> list:
 
 def print_table(rows: list) -> None:
     """Виводить таблицю в консоль."""
-    header = ["#", "Команда", "Рейтинг", "Очки", "За оч.", "Зміна"]
+    header = ["Місце", "Команда", "Рейтинг", "Очки", "За оч.", "Зміна"]
     table = [header]
     for place, team, rating, points, points_place, change in rows:
         if change > 0:
