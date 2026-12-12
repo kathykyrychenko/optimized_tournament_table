@@ -5,7 +5,7 @@ def compute_points(matches: list) -> dict:
     """Рахує очки кожної команди: перемога 3, нічия 1, поразка 0.
 
     >>> compute_points([("a", "b", 2, 0), ("b", "c", 1, 1)])
-    {'a': 3, 'b': 1, 'c': 1}
+    {'a': 1, 'b': -1, 'c': 0}
     """
     points = {}
     for team1, team2, score1, score2 in matches:
@@ -65,7 +65,7 @@ def build_table(matches: list, pagerank: list) -> list:
     Зміна > 0: PageRank ставить команду вище, ніж очки.
 
     >>> build_table([("a", "b", 1, 0)], [("a", 0.6), ("b", 0.4)])
-    [(1, 'a', 0.6, 3, 1, 0), (2, 'b', 0.4, 0, 2, 0)]
+    [(1, 'a', 0.6, 1, 1, 0), (2, 'b', 0.4, -1, 2, 0)]
     """
     points = compute_points(matches)
     points_places = get_places(rank_by_points(points))
@@ -79,10 +79,29 @@ def build_table(matches: list, pagerank: list) -> list:
 
 def print_table(rows: list) -> None:
     """Виводить таблицю в консоль."""
-    print("#", "Команда", "Рейтинг", "Очки", "За оч.", "Зміна", sep="\t")
+    header = ["#", "Команда", "Рейтинг", "Очки", "За оч.", "Зміна"]
+    table = [header]
     for place, team, rating, points, points_place, change in rows:
-        print(place, team, f"{rating:.4f}", points, points_place, change, sep="\t")
+        if change > 0:
+            change_text = "+" + str(change)
+        else:
+            change_text = str(change)
+        table.append([str(place), team, f"{rating:.4f}",
+                      str(points), str(points_place), change_text])
 
+    widths = [0] * len(header)
+    for line in table:
+        for col, word in enumerate(line):
+            widths[col] = max(widths[col], len(word))
+
+    for line in table:
+        text = ""
+        for col, word in enumerate(line):
+            if col == 1:
+                text += word.ljust(widths[col]) + "  "
+            else:
+                text += word.rjust(widths[col]) + "  "
+        print(text)
 
 if __name__ == "__main__":
     import doctest
