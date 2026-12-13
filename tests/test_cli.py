@@ -4,7 +4,7 @@ python -m tests.test_cli
 """
 import os
 
-from cli_argparse import get_args, main, make_rows, get_warning
+from main import get_args, main, make_rows, get_warning
 from matches_parser import parse_matches
 
 SIMPLE = "tests/data/simple.csv"
@@ -128,7 +128,7 @@ def test_main_saves_file():
     """Runs the whole program and checks the result file."""
     try:
         main([SIMPLE, "-o", RESULT_FILE])
-        with open(RESULT_FILE, encoding="utf-8") as file:
+        with open(RESULT_FILE, encoding="utf-8-sig") as file:
             lines = file.read().strip().split("\n")
     finally:
         remove_file(RESULT_FILE)

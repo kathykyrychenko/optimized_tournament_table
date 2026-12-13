@@ -44,7 +44,7 @@ def get_args(argv=None):
 
 
 def save_table(rows, path):
-    with open(path, "w", encoding="utf-8") as file:
+    with open(path, "w", encoding="utf-8-sig") as file:
         file.write("place,team,rating,points,points_place,change\n")
         for place, team, rating, points, points_place, change in rows:
             file.write(f"{place},{team},{rating:.4f},{points},{points_place},{change}\n")
