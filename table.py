@@ -71,7 +71,7 @@ def build_table(matches: list, pagerank: list) -> list:
     points = compute_points(matches)
     points_places = get_places(rank_by_points(points))
     rating_places = get_places(
-        [(team, round(rating, 4)) for team, rating in pagerank]
+        [(team, round(rating, 9)) for team, rating in pagerank]
     )
 
     rows = []
