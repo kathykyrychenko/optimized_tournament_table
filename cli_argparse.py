@@ -1,6 +1,6 @@
 
 '''optimized tournament table, reads a file with the tournament table,
-checks arguments, runs the program '''
+checks arguments'''
 import argparse
 import os
 
