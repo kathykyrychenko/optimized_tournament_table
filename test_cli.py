@@ -1,5 +1,5 @@
 
-"""Tests for the command line interface. Run from the repository root:
+"""Tests for the CLI. Run from the repository root:
 python -m tests.test_cli
 """
 import os
