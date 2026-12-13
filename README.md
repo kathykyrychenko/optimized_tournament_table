@@ -48,9 +48,13 @@ team1,team2,score1,score2
 
 ```
 python -m tests.test_parser
+python -m tests.test_graph_model
+python -m tests.test_pagerank
 ```
 
-Якщо все гаразд, програма виведе `All tests passed`.
+Кожен тест виводить повідомлення про успіх (`All tests passed`, `All graph_model tests passed`, `All pagerank tests passed`).
+
+Якщо в Windows команда `python` не працює, використовуйте `py` замість неї.
 
 ## Тестові дані
 
