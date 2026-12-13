@@ -70,7 +70,7 @@ python -m tests.test_parser
 python -m tests.test_graph_model
 python -m tests.test_pagerank
 python -m tests.test_cli
-```
+
 
 Кожен тест виводить повідомлення про успіх (`All tests passed`, `All graph_model tests passed`, `All pagerank tests passed`).
 
@@ -125,13 +125,13 @@ python -m tests.test_cli
 
 Приклад для `upset.csv` (значення рейтингу орієнтовні):
 
-```
+
 Місце  Команда   Рейтинг  Очки  За оч.  Зміна
     1  динамо     0.3055     6       1      0
     2  зоря       0.2972     3       3     +1
     3  шахтар     0.2334     6       1     -2
     4  карпати    0.1638     3       3     -1
-```
+
 Особливості алгоритму
 Вплив суперника. Перемога над командою з високим рейтингом додає більше балів, ніж перемога над аутсайдером.
 
