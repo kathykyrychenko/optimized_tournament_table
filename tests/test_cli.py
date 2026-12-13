@@ -4,7 +4,7 @@ python -m tests.test_cli
 """
 import os
 
-from main import get_args, main, make_rows, get_warning
+from cli_argparse import get_args, main, make_rows, get_warning
 from matches_parser import parse_matches
 
 SIMPLE = "tests/data/simple.csv"
